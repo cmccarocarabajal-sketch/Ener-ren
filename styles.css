@@ -1,0 +1,183 @@
+/* styles.css · Pensado primero para el celular: una columna, botones grandes y menú abajo */
+:root {
+  --azul: #15803D; /* color principal (verde) */
+  --azul-oscuro: #14532D;
+  --fondo: #EEF7F0;
+  --texto: #1B2430;
+  --blanco: #FFFFFF;
+  --verde: #1A7F37;
+  --rojo: #C62828;
+  --amarillo: #FFF4CC;
+  --radio: 14px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; } /* lo escondido queda escondido aunque tenga otro estilo */
+
+html, body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-x: hidden; /* nada de scroll para los costados */
+}
+
+.barra-top {
+  background: var(--azul);
+  color: var(--blanco);
+  padding: 14px 16px 10px;
+  padding-top: max(14px, env(safe-area-inset-top));
+}
+.barra-top h1 { margin: 0; font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+.barra-top .logo { width: 38px; height: 38px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.barra-top { background: linear-gradient(135deg, #16A34A, #0D7490); }
+.barra-top .sub { margin: 2px 0 0; opacity: .9; font-size: .9rem; }
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px 14px 110px; /* lugar para el menú de abajo */
+}
+
+h2 { font-size: 1.35rem; margin: 8px 0; }
+h3 { font-size: 1.1rem; margin: 0 0 8px; }
+h4 { margin: 0 0 6px; }
+
+.intro { margin-top: 4px; }
+.chico { font-size: .9rem; color: #46505c; }
+.dato { margin-top: 0; font-weight: 600; color: var(--azul-oscuro); }
+.oculto { display: none !important; }
+
+/* Tarjetas de temas */
+.lista-temas { display: grid; gap: 12px; margin: 12px 0 16px; }
+.tarjeta-tema {
+  display: flex; gap: 12px; align-items: center;
+  width: 100%; min-height: 72px; padding: 14px;
+  background: var(--blanco); border: 2px solid transparent; border-radius: var(--radio);
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  text-align: left; font: inherit; color: inherit; cursor: pointer;
+}
+.tarjeta-tema:focus-visible, .tarjeta-tema:hover { border-color: var(--azul); }
+.tarjeta-tema .icono-tema { flex: none; width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+.tarjeta-tema .icono-tema svg { width: 36px; height: 36px; }
+.titulo-tema { display: flex; align-items: center; gap: 10px; }
+.titulo-tema .icono-tema { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.titulo-tema .icono-tema svg { width: 28px; height: 28px; }
+.btn-nombres {
+  position: absolute; top: 10px; right: 10px; min-height: 40px; padding: 6px 12px;
+  border: none; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--azul-oscuro);
+  font-weight: 700; font-size: .9rem; box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: pointer;
+}
+.btn-nombres[aria-pressed="false"] { background: rgba(255,255,255,.7); color: #46505c; }
+.tarjeta-tema strong { display: block; font-size: 1.05rem; }
+.tarjeta-tema small { color: #46505c; }
+.tarjeta-tema .hecho { margin-left: auto; font-size: .85rem; color: var(--verde); white-space: nowrap; }
+
+/* Cajas de contenido */
+.caja {
+  background: var(--blanco);
+  border-radius: var(--radio);
+  padding: 14px 16px;
+  margin: 14px 0;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+}
+.caja-aviso { background: var(--amarillo); }
+details.caja summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+
+/* Visor 3D a lo ancho */
+model-viewer {
+  display: block;
+  width: 100%;
+  height: 48vh;
+  min-height: 280px;
+  max-height: 440px;
+  background: radial-gradient(circle at 50% 40%, #ffffff, #d8ecd9);
+  border-radius: var(--radio);
+  --poster-color: transparent;
+}
+.cargando {
+  position: absolute; inset: auto 0 12px 0; text-align: center;
+  font-size: .9rem; color: #46505c; pointer-events: none;
+}
+.ayuda { text-align: center; margin: 6px 0 4px; font-size: .9rem; color: #46505c; }
+
+/* Botones: todos de 44 px o más */
+button, .btn-secundario { min-height: 48px; font: inherit; }
+.btn-principal, .btn-secundario, .btn-peligro, .volver {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 100%; padding: 12px 16px; margin: 8px 0;
+  border-radius: 12px; border: none; cursor: pointer; font-weight: 700;
+}
+.btn-principal { background: var(--azul); color: var(--blanco); font-size: 1.05rem; }
+.btn-principal:disabled { background: #9cc9a8; cursor: not-allowed; }
+.btn-secundario { background: var(--blanco); color: var(--azul); border: 2px solid var(--azul); }
+.btn-peligro { background: var(--blanco); color: var(--rojo); border: 2px solid var(--rojo); margin-top: 24px; }
+.volver { background: transparent; color: var(--azul); justify-content: flex-start; padding-left: 0; margin: 0; }
+.botonera { display: grid; gap: 4px; }
+
+/* Real vs digital */
+.dos-col { display: grid; gap: 10px; }
+.col-real, .col-digital { border-radius: 10px; padding: 10px 12px; }
+.col-real { background: #E6F4EA; }
+.col-digital { background: #E8EEFF; }
+.col-real ul, .col-digital ul { margin: 0; padding-left: 20px; }
+
+/* Quiz */
+fieldset { border: none; padding: 0; margin: 0 0 14px; }
+legend { font-weight: 700; margin-bottom: 6px; }
+.opcion {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 48px; padding: 8px 12px; margin: 6px 0;
+  background: #F4F7FB; border-radius: 10px; border: 2px solid transparent; cursor: pointer;
+}
+.opcion input { width: 22px; height: 22px; flex: none; }
+.opcion.bien { border-color: var(--verde); background: #E6F4EA; }
+.opcion.mal { border-color: var(--rojo); background: #FDECEC; }
+.explicacion { font-size: .92rem; margin: 4px 0 0; }
+.resultado { font-weight: 700; }
+
+/* Notas */
+textarea {
+  width: 100%; font: inherit; padding: 10px; margin-top: 6px;
+  border: 2px solid #c9d6e8; border-radius: 10px; resize: vertical;
+}
+textarea:focus { outline: none; border-color: var(--azul); }
+.nota-resumen { border-left: 4px solid var(--azul); }
+.nota-resumen p { white-space: pre-wrap; margin: 6px 0 0; }
+
+/* Cuidados */
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 4px; cursor: pointer; }
+.check input { width: 24px; height: 24px; flex: none; margin-top: 2px; }
+
+/* Avisos */
+.aviso-offline {
+  background: #333; color: #fff; text-align: center; font-size: .9rem; padding: 8px 12px;
+}
+.aviso-update {
+  display: block; width: 100%; border: none; background: var(--verde); color: #fff; padding: 10px; cursor: pointer;
+}
+.aviso-update[hidden], .aviso-offline[hidden] { display: none; }
+
+/* Menú fijo abajo, cómodo para el pulgar */
+.menu-abajo {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  background: var(--blanco); border-top: 1px solid #d5deea;
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 10;
+}
+.menu-abajo button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 60px; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--texto);
+}
+.menu-abajo button span { font-size: .78rem; }
+.menu-abajo button svg { width: 24px; height: 24px; margin-bottom: 2px; }
+.menu-abajo button.activo { color: var(--azul); font-weight: 700; box-shadow: inset 0 3px 0 var(--azul); }
+
+/* En pantallas grandes, dos columnas para real/digital */
+@media (min-width: 600px) {
+  .dos-col { grid-template-columns: 1fr 1fr; }
+  .lista-temas { grid-template-columns: 1fr 1fr; }
+}

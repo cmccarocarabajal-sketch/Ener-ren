@@ -1,0 +1,16 @@
+{
+  "name": "EnergiAR · Energías renovables en RA",
+  "short_name": "EnergiAR",
+  "description": "Mirá maquetas de energías renovables en 3D y en realidad aumentada, leé su ficha y hacé el quiz.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EEF7F0",
+  "theme_color": "#15803D",
+  "lang": "es-AR",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

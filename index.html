@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EnergiAR · Energías renovables en RA</title>
+  <meta name="description" content="App educativa de realidad aumentada sobre energías renovables para la materia Tecnología.">
+  <!-- Las tres líneas de la PWA: manifest, color del tema e ícono para iPhone -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#15803D">
+  <link rel="apple-touch-icon" href="icono-192.png">
+  <link rel="icon" href="icono-192.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <!-- model-viewer guardado en lib/ para que ande sin internet -->
+  <script type="module" src="lib/model-viewer.min.js"></script>
+</head>
+<body>
+  <header class="barra-top">
+    <h1><img src="icono-192.png" alt="" class="logo"> EnergiAR</h1>
+    <p class="sub">Energías renovables en realidad aumentada</p>
+  </header>
+
+  <!-- Aviso discreto cuando no hay internet -->
+  <div id="aviso-offline" class="aviso-offline" hidden>Sin conexión: tus notas se siguen guardando en este celular.</div>
+  <!-- Aviso de versión nueva -->
+  <button id="aviso-update" class="aviso-update" hidden>Hay una versión nueva de la app. Tocá acá para actualizar.</button>
+
+  <main>
+    <!-- ============ PANTALLA: TEMAS ============ -->
+    <section id="pantalla-inicio" class="pantalla">
+      <p class="intro">Elegí una fuente de energía renovable, mirá su maqueta en 3D, ponela en tu mesa o en el piso con la cámara y después contestá el quiz. 👇</p>
+      <div id="lista-temas" class="lista-temas"></div>
+
+      <details class="caja">
+        <summary>🤔 ¿Qué es la realidad aumentada?</summary>
+        <p>La <strong>realidad aumentada (RA)</strong> superpone cosas digitales (modelos 3D, textos, imágenes o sonidos) sobre lo que ves del mundo real a través de la pantalla. El mundo real sigue ahí: la RA le <em>suma</em> información.</p>
+        <ul>
+          <li><strong>RA</strong> = sumar a lo real (como esta app o un filtro de cámara).</li>
+          <li><strong>RV</strong> (realidad virtual) = reemplazar lo real con un mundo totalmente digital.</li>
+          <li><strong>RM</strong> (realidad mixta) = mezclar, y que lo real y lo digital se influyan entre sí.</li>
+        </ul>
+        <p><strong>Cómo lo hace tu celular, en 4 pasos:</strong></p>
+        <ol>
+          <li><strong>Captura:</strong> la cámara filma lo que tenés adelante.</li>
+          <li><strong>Entiende el entorno:</strong> analiza la imagen y los sensores (giroscopio, acelerómetro) para encontrar el piso o la mesa y saber cómo movés el celu.</li>
+          <li><strong>Ubica el contenido:</strong> decide dónde y de qué tamaño poner el modelo 3D.</li>
+          <li><strong>Muestra todo junto:</strong> mezcla la imagen real con el modelo muchas veces por segundo, por eso parece que se queda quieto.</li>
+        </ol>
+        <p><strong>Tipos de RA:</strong> con marcador (una imagen o un QR), <strong>sin marcador</strong> (detecta superficies, como esta app), por ubicación (GPS y brújula, como Pokémon GO) y por reconocimiento facial (los filtros).</p>
+      </details>
+    </section>
+
+    <!-- ============ PANTALLA: UN TEMA ============ -->
+    <section id="pantalla-tema" class="pantalla" hidden>
+      <button class="volver" data-ir="inicio">← Volver a los temas</button>
+      <h2 id="tema-titulo"></h2>
+      <p id="tema-dato" class="dato"></p>
+
+      <!-- Visor 3D a lo ancho de la pantalla -->
+      <model-viewer id="visor"
+        alt="Maqueta 3D de una fuente de energía renovable"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        ar-scale="auto"
+        ar-placement="floor"
+        camera-controls
+        touch-action="pan-y"
+        shadow-intensity="1"
+        exposure="1"
+        interaction-prompt="auto"
+        autoplay>
+        <!-- Escondemos el botón de RA que trae model-viewer: usamos el nuestro, más grande -->
+        <div slot="ar-button" class="oculto"></div>
+        <div slot="progress-bar" class="oculto"></div>
+        <div id="cargando" class="cargando">Cargando maqueta 3D…</div>
+        <!-- Botón para mostrar u ocultar los carteles con los nombres de las partes -->
+        <button id="btn-nombres" class="btn-nombres" aria-pressed="true">🏷️ Nombres: sí</button>
+      </model-viewer>
+      <p class="ayuda">👆 Girá la maqueta con un dedo y hacé zoom con dos. Los carteles muestran el nombre de cada parte, también en la RA.</p>
+
+      <!-- Botón de RA: solo aparece si el celu lo admite -->
+      <button id="btn-ar" class="btn-principal" hidden>📱 Ver en mi habitación</button>
+
+      <!-- Alternativa visible cuando no hay RA: nunca dejamos un botón que no anda -->
+      <div id="sin-ar" class="caja caja-aviso" hidden>
+        <h3>😕 La RA no está disponible en este dispositivo</h3>
+        <p id="sin-ar-motivo"></p>
+        <p>Igual podés aprender un montón: girá el modelo 3D de arriba con el dedo, leé la ficha y hacé el quiz.</p>
+        <p class="chico">Para probar la RA necesitás: un celular Android con Chrome y Servicios de Google Play para RA (ARCore), o un iPhone/iPad con Safari y iOS 12 o más nuevo.</p>
+      </div>
+      <p id="ar-error" class="caja caja-aviso" hidden></p>
+
+      <!-- Ficha explicativa debajo del visor -->
+      <article class="caja">
+        <h3>📄 Ficha</h3>
+        <div id="tema-ficha"></div>
+      </article>
+
+      <!-- Real vs digital -->
+      <article class="caja">
+        <h3>🔍 ¿Qué es real y qué es digital?</h3>
+        <p>Cuando tocás «Ver en mi habitación», en la pantalla se mezclan dos cosas:</p>
+        <div class="dos-col">
+          <div class="col-real">
+            <h4>🌎 Real</h4>
+            <ul id="lista-real"></ul>
+          </div>
+          <div class="col-digital">
+            <h4>💻 Digital</h4>
+            <ul id="lista-digital"></ul>
+          </div>
+        </div>
+        <p id="donde-real" class="chico"></p>
+        <p class="chico">Esta app usa <strong>RA sin marcador</strong>: no necesita imprimir nada, el celular detecta solo el piso o la mesa.</p>
+      </article>
+
+      <!-- Quiz -->
+      <article class="caja">
+        <h3>🧠 Quiz: 3 preguntas</h3>
+        <form id="quiz"></form>
+        <button id="btn-corregir" class="btn-principal" type="button">Corregir</button>
+        <p id="quiz-resultado" class="resultado" aria-live="polite"></p>
+      </article>
+
+      <!-- Notas del estudiante -->
+      <article class="caja">
+        <h3>✏️ Mis notas sobre este tema</h3>
+        <label for="nota" class="chico">Anotá qué viste, qué te sorprendió o dónde se podría usar esta energía en tu barrio o tu escuela. <strong>No pongas tu nombre ni datos personales.</strong></label>
+        <textarea id="nota" rows="5" maxlength="2000" placeholder="Ej.: Puse el aerogenerador sobre la mesa y me di cuenta de que…"></textarea>
+        <p id="nota-estado" class="chico" aria-live="polite"></p>
+      </article>
+    </section>
+
+    <!-- ============ PANTALLA: CUIDADOS ============ -->
+    <section id="pantalla-cuidados" class="pantalla" hidden>
+      <h2>🛟 Cuidados y permisos</h2>
+      <article class="caja">
+        <h3>📷 La cámara</h3>
+        <p>Para mostrar la RA, el celular te va a pedir permiso para usar la <strong>cámara</strong>. Esta app la usa solo para ver tu habitación mientras está abierta la RA: <strong>no saca fotos, no graba y no manda nada a internet</strong>.</p>
+        <p>Si una app te pide la cámara o la ubicación, preguntate siempre si de verdad la necesita. Esta app <strong>no usa tu ubicación</strong> ni te pide crear una cuenta.</p>
+      </article>
+      <article class="caja">
+        <h3>🚶 Seguridad al moverte</h3>
+        <p>Mientras mirás la pantalla no ves lo que pasa alrededor. Usá la RA <strong>quieto o caminando despacio</strong>, en un lugar despejado. Nunca la uses al cruzar la calle, en una escalera o cerca de obstáculos.</p>
+      </article>
+      <article class="caja">
+        <h3>🙋 Consentimiento</h3>
+        <p><strong>No fotografíes ni filmes a otras personas sin su permiso.</strong> Si querés sacar una captura de la RA y aparece un compañero, preguntale antes. Si alguien te dice que no, respetalo.</p>
+      </article>
+      <article class="caja">
+        <h3>🔒 Tus datos</h3>
+        <p>Tus notas y respuestas se guardan <strong>solo en este celular</strong> (en el navegador). No viajan a internet. No escribas tu nombre, dirección, teléfono ni otros datos personales. Si una app te pide datos personales, consultá con un adulto.</p>
+      </article>
+      <label class="check">
+        <input type="checkbox" id="chk-cuidados">
+        <span>Leí los cuidados y me comprometo a usar la RA con responsabilidad.</span>
+      </label>
+      <button id="btn-cuidados-ok" class="btn-principal" disabled>Listo, entendí</button>
+      <p id="cuidados-nota" class="chico"></p>
+    </section>
+
+    <!-- ============ PANTALLA: MIS NOTAS ============ -->
+    <section id="pantalla-notas" class="pantalla" hidden>
+      <h2>🗂️ Mis notas y respuestas</h2>
+      <p class="chico">Todo esto queda guardado <strong>solo en este dispositivo</strong>. Para pasarlo a otro celular o a la compu, exportalo como archivo JSON e importalo del otro lado.</p>
+      <div id="resumen-notas"></div>
+      <div class="botonera">
+        <button id="btn-exportar" class="btn-principal">⬇️ Exportar JSON</button>
+        <label class="btn-secundario" for="input-importar">⬆️ Importar JSON</label>
+        <input type="file" id="input-importar" accept="application/json,.json" hidden>
+      </div>
+      <p id="io-estado" class="resultado" aria-live="polite"></p>
+      <button id="btn-borrar" class="btn-peligro">🗑️ Borrar todo de este dispositivo</button>
+    </section>
+  </main>
+
+  <!-- Menú abajo, cómodo para el pulgar -->
+  <nav class="menu-abajo">
+    <button data-ir="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2zM13 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5z" fill="currentColor" opacity=".9"/></svg><span>Temas</span></button>
+    <button data-ir="cuidados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="currentColor"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Cuidados</span></button>
+    <button data-ir="notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="currentColor"/><path d="M8 12h8M8 16h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Mis notas</span></button>
+  </nav>
+
+  <script src="datos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
